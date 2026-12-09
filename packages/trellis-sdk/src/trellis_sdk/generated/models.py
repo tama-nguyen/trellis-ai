@@ -5,8 +5,17 @@ from __future__ import annotations
 
 from enum import StrEnum
 from typing import Annotated
+from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, EmailStr, Field
+
+
+class ActionTokenRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    token: Annotated[str, Field(max_length=128, min_length=0)]
 
 
 class AppConfig(BaseModel):
@@ -15,6 +24,111 @@ class AppConfig(BaseModel):
         populate_by_name=True,
     )
     feature_flags: Annotated[dict[str, bool] | None, Field(alias="featureFlags")] = None
+
+
+class AuditEventView(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    action: str
+    actor_id: Annotated[str, Field(alias="actorId")]
+    actor_type: Annotated[str, Field(alias="actorType")]
+    aggregate_id: Annotated[str | None, Field(alias="aggregateId")] = None
+    aggregate_type: Annotated[str, Field(alias="aggregateType")]
+    correlation_id: Annotated[str, Field(alias="correlationId")]
+    event_id: Annotated[UUID, Field(alias="eventId")]
+    id: int
+    occurred_at: Annotated[AwareDatetime, Field(alias="occurredAt")]
+    trace_id: Annotated[str | None, Field(alias="traceId")] = None
+
+
+class AuthTokens(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    access_token: Annotated[str, Field(alias="accessToken")]
+    refresh_token: Annotated[str, Field(alias="refreshToken")]
+
+
+class AuthenticatedUser(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    display_name: Annotated[str, Field(alias="displayName")]
+    email: str
+    id: str
+    permissions: list[str]
+
+
+class CourseDetailsRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    description: str
+    name: str
+
+
+class Status(StrEnum):
+    DRAFT = "DRAFT"
+    ACTIVE = "ACTIVE"
+    ARCHIVED = "ARCHIVED"
+
+
+class CourseSummary(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    activated_at: Annotated[AwareDatetime | None, Field(alias="activatedAt")] = None
+    code: str
+    created_at: Annotated[AwareDatetime, Field(alias="createdAt")]
+    name: str
+    status: Status
+
+
+class CourseView(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    activated_at: Annotated[AwareDatetime | None, Field(alias="activatedAt")] = None
+    archived_at: Annotated[AwareDatetime | None, Field(alias="archivedAt")] = None
+    code: str
+    created_at: Annotated[AwareDatetime, Field(alias="createdAt")]
+    description: str
+    name: str
+    status: Status
+    updated_at: Annotated[AwareDatetime, Field(alias="updatedAt")]
+    version: int
+
+
+class ForgotPasswordRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    email: Annotated[EmailStr, Field(max_length=320, min_length=0)]
+
+
+class LoginRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    email: Annotated[EmailStr, Field(max_length=320, min_length=0)]
+    password: Annotated[str, Field(max_length=128, min_length=0)]
+
+
+class LogoutRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    refresh_token: Annotated[str, Field(alias="refreshToken", max_length=128, min_length=0)]
 
 
 class Audience(StrEnum):
@@ -39,7 +153,7 @@ class NotificationContentRequest(BaseModel):
     title: str
 
 
-class Status(StrEnum):
+class Status2(StrEnum):
     DRAFT = "DRAFT"
     PUBLISHED = "PUBLISHED"
     ARCHIVED = "ARCHIVED"
@@ -55,7 +169,7 @@ class NotificationSummary(BaseModel):
     created_at: Annotated[AwareDatetime, Field(alias="createdAt")]
     published_at: Annotated[AwareDatetime | None, Field(alias="publishedAt")] = None
     severity: Severity
-    status: Status
+    status: Status2
     title: str
 
 
@@ -71,7 +185,7 @@ class NotificationView(BaseModel):
     created_at: Annotated[AwareDatetime, Field(alias="createdAt")]
     published_at: Annotated[AwareDatetime | None, Field(alias="publishedAt")] = None
     severity: Severity
-    status: Status
+    status: Status2
     title: str
     updated_at: Annotated[AwareDatetime, Field(alias="updatedAt")]
     version: int
@@ -86,6 +200,38 @@ class RebuildResponse(BaseModel):
     read_model: Annotated[str | None, Field(alias="readModel")] = None
 
 
+class FailureCode(StrEnum):
+    NO_CAPTIONS = "NO_CAPTIONS"
+    VIDEO_UNAVAILABLE = "VIDEO_UNAVAILABLE"
+    LOGIN_REQUIRED = "LOGIN_REQUIRED"
+    LANGUAGE_UNAVAILABLE = "LANGUAGE_UNAVAILABLE"
+    UPSTREAM_BLOCKED = "UPSTREAM_BLOCKED"
+    UPSTREAM_ERROR = "UPSTREAM_ERROR"
+
+
+class Outcome(StrEnum):
+    READY = "READY"
+    FAILED = "FAILED"
+
+
+class RefreshRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    refresh_token: Annotated[str, Field(alias="refreshToken", max_length=128, min_length=0)]
+
+
+class RegisterRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    display_name: Annotated[str, Field(alias="displayName", max_length=200, min_length=0)]
+    email: Annotated[EmailStr, Field(max_length=320, min_length=0)]
+    password: Annotated[str, Field(max_length=128, min_length=8)]
+
+
 class ReplayResponse(BaseModel):
     model_config = ConfigDict(
         extra="ignore",
@@ -93,6 +239,127 @@ class ReplayResponse(BaseModel):
     )
     event_type: Annotated[str | None, Field(alias="eventType")] = None
     replayed: int | None = None
+
+
+class RequestTranscriptRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    language: str
+    translate_to: Annotated[str | None, Field(alias="translateTo")] = None
+    video_id: Annotated[str, Field(alias="videoId")]
+
+
+class ResetPasswordRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    code: Annotated[str, Field(max_length=64, min_length=0)]
+    email: Annotated[EmailStr, Field(max_length=320, min_length=0)]
+    new_password: Annotated[str, Field(alias="newPassword", max_length=128, min_length=8)]
+
+
+class SubjectType(StrEnum):
+    USER = "USER"
+    SERVICE = "SERVICE"
+
+
+class RoleGrantRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    expires_at: Annotated[AwareDatetime | None, Field(alias="expiresAt")] = None
+    role: Annotated[str, Field(min_length=1)]
+    scope_id: Annotated[str, Field(alias="scopeId", min_length=1)]
+    scope_type: Annotated[str, Field(alias="scopeType", min_length=1)]
+    subject_id: Annotated[str, Field(alias="subjectId", min_length=1)]
+    subject_type: Annotated[SubjectType, Field(alias="subjectType")]
+
+
+class RoleGrantView(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    expires_at: Annotated[AwareDatetime | None, Field(alias="expiresAt")] = None
+    granted_at: Annotated[AwareDatetime, Field(alias="grantedAt")]
+    granted_by: Annotated[str, Field(alias="grantedBy")]
+    id: int
+    role: str
+    scope_id: Annotated[str, Field(alias="scopeId")]
+    scope_type: Annotated[str, Field(alias="scopeType")]
+    subject_id: Annotated[str, Field(alias="subjectId")]
+    subject_type: Annotated[SubjectType, Field(alias="subjectType")]
+
+
+class Segment(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    end_ms: Annotated[int, Field(alias="endMs")]
+    start_ms: Annotated[int, Field(alias="startMs")]
+    text: str
+
+
+class SegmentRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    end_ms: Annotated[int, Field(alias="endMs")]
+    start_ms: Annotated[int, Field(alias="startMs")]
+    text: str
+
+
+class Kind(StrEnum):
+    MANUAL = "MANUAL"
+    GENERATED = "GENERATED"
+
+
+class Track(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    kind: Kind
+    source_language: Annotated[str, Field(alias="sourceLanguage")]
+
+
+class TrackRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    kind: Kind
+    source_language: Annotated[str, Field(alias="sourceLanguage")]
+
+
+class Status4(StrEnum):
+    PENDING = "PENDING"
+    READY = "READY"
+    FAILED = "FAILED"
+
+
+class VideoInfo(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    channel_name: Annotated[str | None, Field(alias="channelName")] = None
+    title: str | None = None
+
+
+class VideoInfoRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    channel_name: Annotated[str | None, Field(alias="channelName")] = None
+    title: str | None = None
 
 
 class Violation(BaseModel):
@@ -103,6 +370,26 @@ class Violation(BaseModel):
     code: str
     field: str
     message: str
+
+
+class AuditEventPage(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    has_next: Annotated[bool, Field(alias="hasNext")]
+    items: list[AuditEventView]
+    next_cursor: Annotated[str | None, Field(alias="nextCursor")] = None
+
+
+class CoursePage(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    has_next: Annotated[bool, Field(alias="hasNext")]
+    items: list[CourseSummary]
+    next_cursor: Annotated[str | None, Field(alias="nextCursor")] = None
 
 
 class NotificationPage(BaseModel):
@@ -133,3 +420,45 @@ class Problem(BaseModel):
     title: str
     trace_id: Annotated[str | None, Field(alias="traceId")] = None
     type: str
+
+
+class RecordTranscriptResultRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    failure_code: Annotated[FailureCode | None, Field(alias="failureCode")] = None
+    outcome: Outcome
+    segments: list[SegmentRequest] | None = None
+    track: TrackRequest | None = None
+    translation: list[SegmentRequest] | None = None
+    video: VideoInfoRequest | None = None
+
+
+class RoleGrantPage(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    has_next: Annotated[bool, Field(alias="hasNext")]
+    items: list[RoleGrantView]
+    next_cursor: Annotated[str | None, Field(alias="nextCursor")] = None
+
+
+class TranscriptView(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    completed_at: Annotated[AwareDatetime | None, Field(alias="completedAt")] = None
+    failure_code: Annotated[FailureCode | None, Field(alias="failureCode")] = None
+    id: str
+    language: str
+    requested_at: Annotated[AwareDatetime, Field(alias="requestedAt")]
+    segments: list[Segment]
+    status: Status4
+    track: Track | None = None
+    translate_to: Annotated[str | None, Field(alias="translateTo")] = None
+    translation: list[Segment]
+    video: VideoInfo | None = None
+    video_id: Annotated[str, Field(alias="videoId")]
