@@ -6,16 +6,16 @@ from pydantic import SecretStr
 
 from trellis_core.json_types import JsonObject
 from trellis_core.plugins import SupportStatus, plugin
+from trellis_events.generated.video_transcript_requested_v1 import EVENT_TYPE
 from trellis_events.inbox.base import InboxGuard
 from trellis_events.inbox.memory import InMemoryInboxGuard
 from trellis_events.worker import WorkerContext, WorkerDefinition, WorkerParts
 from trellis_sdk.client import TrellisClient
 from trellis_video_transcript.action import RecordTranscript
 from trellis_video_transcript.config import VideoTranscriptConfig
-from trellis_video_transcript.constants import EVENT_TYPE, EVENT_VERSION, WORKER_NAME
+from trellis_video_transcript.constants import WORKER_NAME
 from trellis_video_transcript.oembed import OEmbedVideoInfo
-from trellis_video_transcript.payload import VideoTranscriptRequestedV1
-from trellis_video_transcript.sink import HttpResultSink
+from trellis_video_transcript.sink import SdkResultSink
 from trellis_video_transcript.youtube import YoutubeCaptionSource, build_api
 
 
@@ -29,9 +29,6 @@ from trellis_video_transcript.youtube import YoutubeCaptionSource, build_api
 class VideoTranscriptWorker(WorkerDefinition):
     def build(self, worker_config: JsonObject, ctx: WorkerContext) -> WorkerParts:
         config = VideoTranscriptConfig.model_validate(worker_config)
-        # TEMPORARY: see payload.py. Skipped once the generated model is in the default registry.
-        if not ctx.payloads.knows(EVENT_TYPE):
-            ctx.payloads.register(EVENT_TYPE, EVENT_VERSION, VideoTranscriptRequestedV1)
         # Fails fast with a ConfigurationError (exit 78) when the backend credentials are missing.
         client = TrellisClient.from_env()
         video_info = OEmbedVideoInfo(config.request_timeout_s, config.proxy_url)
@@ -67,10 +64,9 @@ class VideoTranscriptWorker(WorkerDefinition):
             inbox,
             captions,
             video_info,
-            HttpResultSink(client.http),
+            SdkResultSink(client.video_transcript),
             ctx.report,
             max_attempts=ctx.settings.retry.max_attempts,
-            default_translate_to=config.default_translate_language,
         )
 
     @staticmethod

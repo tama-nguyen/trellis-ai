@@ -7,6 +7,7 @@ the two outcomes the worker cares about (see :func:`classify`); the table is mea
 """
 
 from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass
 from typing import Final, Protocol
 
 import requests
@@ -16,6 +17,7 @@ from youtube_transcript_api import (
     AgeRestricted,
     CouldNotRetrieveTranscript,
     FetchedTranscript,
+    FetchedTranscriptSnippet,
     IpBlocked,
     NoTranscriptFound,
     NotTranslatable,
@@ -32,7 +34,13 @@ from youtube_transcript_api._errors import InvalidVideoId
 from youtube_transcript_api.proxies import GenericProxyConfig
 
 from trellis_core.logs import get_logger
-from trellis_video_transcript.constants import LOGIN_REASON_MARKERS, MS_PER_SECOND
+from trellis_video_transcript.constants import (
+    LOGIN_REASON_MARKERS,
+    MAX_SEGMENT_TEXT_CHARS,
+    MAX_TIMELINE_MS,
+    MAX_TOTAL_TEXT_CHARS,
+    MS_PER_SECOND,
+)
 from trellis_video_transcript.errors import CaptionsRefusedError, UpstreamUnavailableError
 from trellis_video_transcript.model import (
     Captions,
@@ -169,7 +177,8 @@ class YoutubeCaptionSource:
             _log.warning("translation not offered for this track", video_id=request.video_id)
             return None
         try:
-            return self._segments(request, track.translate(target).fetch())
+            translated = bound_segments(track.translate(target).fetch(), self._max_segments)
+            return translated.kept or None
         except (*_TRANSLATION_REFUSED, *_BLOCKED, requests.RequestException) as exc:
             # YouTube rate-limits the translation endpoint on its own, long before plain caption
             # fetches (see the spike evidence), and retrying would not bring it back within the
@@ -182,22 +191,50 @@ class YoutubeCaptionSource:
     def _segments(
         self, request: TranscriptRequest, fetched: FetchedTranscript
     ) -> tuple[Segment, ...]:
-        segments: list[Segment] = []
-        for snippet in fetched:
-            text = " ".join(snippet.text.split())
-            if not text:
-                continue
-            start_ms = round(snippet.start * MS_PER_SECOND)
-            end_ms = max(start_ms, round((snippet.start + snippet.duration) * MS_PER_SECOND))
-            segments.append(Segment(start_ms, end_ms, text))
-        if not segments:
+        segments = bound_segments(fetched, self._max_segments)
+        if segments.cut:
+            _log.warning("transcript truncated", video_id=request.video_id, kept=len(segments.kept))
+        if not segments.kept:
             raise CaptionsRefusedError(FailureCode.NO_CAPTIONS)
-        if len(segments) > self._max_segments:
-            _log.warning(
-                "transcript truncated",
-                video_id=request.video_id,
-                total=len(segments),
-                kept=self._max_segments,
-            )
-            return tuple(segments[: self._max_segments])
-        return tuple(segments)
+        return segments.kept
+
+
+@dataclass(frozen=True)
+class BoundedSegments:
+    kept: tuple[Segment, ...]
+    cut: bool
+    """True when segments or text were dropped or shortened to fit the limits."""
+
+
+def bound_segments(
+    snippets: Iterable[FetchedTranscriptSnippet], max_segments: int
+) -> BoundedSegments:
+    """Segments that always pass the backend validator: ordered, 0 <= start < end <= 24 h, text of
+    1 to 1000 characters, at most ``max_segments`` and 1,000,000 characters in total."""
+    items: list[Segment] = []
+    cut = False
+    for snippet in snippets:
+        text = " ".join(snippet.text.split())
+        if len(text) > MAX_SEGMENT_TEXT_CHARS:
+            text = text[:MAX_SEGMENT_TEXT_CHARS].rstrip()
+            cut = True
+        start_ms = max(0, round(snippet.start * MS_PER_SECOND))
+        if not text or start_ms >= MAX_TIMELINE_MS:
+            cut = cut or bool(text)
+            continue
+        end_ms = min(
+            MAX_TIMELINE_MS,
+            max(start_ms + 1, round((snippet.start + snippet.duration) * MS_PER_SECOND)),
+        )
+        items.append(Segment(start_ms, end_ms, text))
+    # Overlapping automatic captions are not always delivered in start order.
+    items.sort(key=lambda item: item.start_ms)
+    kept: list[Segment] = []
+    total = 0
+    for item in items:
+        if len(kept) >= max_segments or total + len(item.text) > MAX_TOTAL_TEXT_CHARS:
+            cut = True
+            break
+        kept.append(item)
+        total += len(item.text)
+    return BoundedSegments(tuple(kept), cut)

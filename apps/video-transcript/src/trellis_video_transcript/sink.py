@@ -1,16 +1,9 @@
-"""Delivery of the result to the backend.
-
-``HttpResultSink`` goes through ``TrellisHttpClient.request`` because the OpenAPI-generated SDK does
-not yet expose ``PUT /api/video-transcripts/{id}/result``. Once the generated resource exists, only
-:meth:`HttpResultSink.send` changes (call the generated method with the same body); the worker
-depends on :class:`ResultSink` alone.
-"""
+"""Delivery of the result to the backend through the generated SDK resource."""
 
 from typing import Protocol
-from urllib.parse import quote
 
-from trellis_sdk.http import TrellisHttpClient
-from trellis_video_transcript.constants import RESULT_PATH_TEMPLATE
+from trellis_sdk.generated import models
+from trellis_sdk.generated.resources import VideoTranscriptResource
 from trellis_video_transcript.model import TranscriptResult
 
 
@@ -20,10 +13,11 @@ class ResultSink(Protocol):
         ...
 
 
-class HttpResultSink:
-    def __init__(self, http: TrellisHttpClient) -> None:
-        self._http = http
+class SdkResultSink:
+    def __init__(self, resource: VideoTranscriptResource) -> None:
+        self._resource = resource
 
     def send(self, transcript_id: str, result: TranscriptResult) -> None:
-        path = RESULT_PATH_TEMPLATE.format(transcript_id=quote(transcript_id, safe=""))
-        self._http.request("PUT", path, json=result.to_body())
+        # Validating through the generated model keeps the body in step with the OpenAPI contract.
+        body = models.RecordTranscriptResultRequest.model_validate(result.to_body())
+        self._resource.record_result(transcript_id, body)

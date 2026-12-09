@@ -6,7 +6,12 @@ import httpx
 from pydantic import BaseModel, ConfigDict, SecretStr, ValidationError
 
 from trellis_core.logs import get_logger
-from trellis_video_transcript.constants import OEMBED_URL, WATCH_URL_TEMPLATE
+from trellis_video_transcript.constants import (
+    MAX_CHANNEL_CHARS,
+    MAX_TITLE_CHARS,
+    OEMBED_URL,
+    WATCH_URL_TEMPLATE,
+)
 from trellis_video_transcript.model import VideoInfo
 
 _log = get_logger(__name__)
@@ -44,4 +49,7 @@ class OEmbedVideoInfo:
             # Not embeddable or removed videos answer 401/404; the transcript is still useful.
             _log.warning("video metadata unavailable", video_id=video_id, reason=type(exc).__name__)
             return None
-        return VideoInfo(title=parsed.title, channel_name=parsed.author_name)
+        return VideoInfo(
+            title=parsed.title[:MAX_TITLE_CHARS],
+            channel_name=parsed.author_name[:MAX_CHANNEL_CHARS],
+        )

@@ -25,7 +25,6 @@ bootstrap_servers = "${TRELLIS_KAFKA_BOOTSTRAP_SERVERS}"
 # proxy_url = "${TRELLIS_YOUTUBE_PROXY_URL}"   # optional residential proxy; a secret
 request_timeout_s = 15.0
 max_segments = 5000
-# default_translate_language = "vi"            # used only when the event has no translateTo
 
 [health]
 enabled = true
