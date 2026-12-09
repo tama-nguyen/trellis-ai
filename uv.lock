@@ -11,6 +11,7 @@ members = [
     "trellis-notification-stats",
     "trellis-rag",
     "trellis-sdk",
+    "trellis-video-transcript",
 ]
 
 [[package]]
@@ -199,6 +200,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/40/5c/76a04752c0690bbce18fd29150e2902b708354573230b824ed829b75f1e3/datamodel_code_generator-0.96.0.tar.gz", hash = "sha256:2f5ac503a569bdc545ea557e3e414b18516e907597fc9fd4568b6ff24f77fef3", size = 9817537, upload-time = "2026-11-13T20:52:40.589Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ae/7c/75dbba69f175f2b5cb25850db4e829f65936269ec77b0bca23ea0296c4d2/datamodel_code_generator-0.96.0-py3-none-any.whl", hash = "sha256:e20cef521142283c4bc0fd695d44379dcd912475e654a9a2d3003064da9f14f1", size = 2450399, upload-time = "2026-11-13T20:52:37.906Z" },
+]
+
+[[package]]
+name = "defusedxml"
+version = "0.7.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/0f/d5/c66da9b79e5bdb124974bfe172b4daf3c984ebd9c2a06e2b8a4dc7331c72/defusedxml-0.7.1.tar.gz", hash = "sha256:1bb3032db185915b62d7c6209c5a8792be6a32ab2fedacc84e01b52c51aa3e69", size = 75520, upload-time = "2021-03-08T10:59:26.269Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/07/6c/aa3f2f849e01cb6a001cd8554a88d4c77c5c1a31c95bdf1cf9301e6d9ef4/defusedxml-0.7.1-py2.py3-none-any.whl", hash = "sha256:a352e7e428770286cc899e2542b6cdaedb2b4953ff269a210103ec58f6198a61", size = 25604, upload-time = "2021-03-08T10:59:24.45Z" },
 ]
 
 [[package]]
@@ -931,6 +941,7 @@ dependencies = [
     { name = "trellis-notification-stats" },
     { name = "trellis-rag" },
     { name = "trellis-sdk" },
+    { name = "trellis-video-transcript" },
 ]
 
 [package.dev-dependencies]
@@ -942,6 +953,7 @@ dev = [
     { name = "ruff" },
     { name = "time-machine" },
     { name = "types-jsonschema" },
+    { name = "types-requests" },
 ]
 
 [package.metadata]
@@ -952,6 +964,7 @@ requires-dist = [
     { name = "trellis-notification-stats", editable = "apps/notification-stats" },
     { name = "trellis-rag", editable = "packages/trellis-rag" },
     { name = "trellis-sdk", editable = "packages/trellis-sdk" },
+    { name = "trellis-video-transcript", editable = "apps/video-transcript" },
 ]
 
 [package.metadata.requires-dev]
@@ -963,6 +976,7 @@ dev = [
     { name = "ruff", specifier = "==0.14.5" },
     { name = "time-machine", specifier = "==2.19.0" },
     { name = "types-jsonschema" },
+    { name = "types-requests" },
 ]
 
 [[package]]
@@ -1095,6 +1109,40 @@ requires-dist = [
 ]
 
 [[package]]
+name = "trellis-video-transcript"
+version = "0.1.0"
+source = { editable = "apps/video-transcript" }
+dependencies = [
+    { name = "httpx" },
+    { name = "requests" },
+    { name = "trellis-core" },
+    { name = "trellis-events" },
+    { name = "trellis-sdk" },
+    { name = "youtube-transcript-api" },
+]
+
+[package.optional-dependencies]
+kafka = [
+    { name = "trellis-events", extra = ["kafka"] },
+]
+postgres = [
+    { name = "trellis-events", extra = ["postgres"] },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "httpx", specifier = ">=0.27,<1" },
+    { name = "requests", specifier = ">=2.32,<3" },
+    { name = "trellis-core", editable = "packages/trellis-core" },
+    { name = "trellis-events", editable = "packages/trellis-events" },
+    { name = "trellis-events", extras = ["kafka"], marker = "extra == 'kafka'", editable = "packages/trellis-events" },
+    { name = "trellis-events", extras = ["postgres"], marker = "extra == 'postgres'", editable = "packages/trellis-events" },
+    { name = "trellis-sdk", editable = "packages/trellis-sdk" },
+    { name = "youtube-transcript-api", specifier = "==1.2.6" },
+]
+provides-extras = ["kafka", "postgres"]
+
+[[package]]
 name = "typeguard"
 version = "4.6.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1116,6 +1164,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/29/d2/1f742605f5a6d39f993134885b8de41c98af606871d3ebddaf3e776bd1eb/types_jsonschema-4.26.0.20261006.tar.gz", hash = "sha256:3eb7db61b6819d40addfdaac7173e749071a7d4a9a4394f0c844598ec84b2500", size = 16843, upload-time = "2026-10-06T08:16:07.318Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/8b/a0/4f2e3c0dc3d5cad958006f2e0307065cc8fe4fbf0393ff0b69d55ee9bbe5/types_jsonschema-4.26.0.20261006-py3-none-any.whl", hash = "sha256:29301f4e65e3928540cdf5e23ad716e38bb0c0b416a48dada213edd3d70206ec", size = 16113, upload-time = "2026-10-06T08:16:06.355Z" },
+]
+
+[[package]]
+name = "types-requests"
+version = "2.33.0.20261030"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "urllib3" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/a6/15/63ec82f647272ae3df5124def156344ab8856d29d8c4931947f1f15c003b/types_requests-2.33.0.20261030.tar.gz", hash = "sha256:42d75eb02ed0f8220904c8fc08d3129742e7fce42fd5cf706395c8bb4c0ad990", size = 25538, upload-time = "2026-10-30T07:50:39.413Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/95/35/77ed86be430bd179d34905d62cdb5ba6747c635737092088fcf03c753c61/types_requests-2.33.0.20261030-py3-none-any.whl", hash = "sha256:06cfc2e92399bf46eda78a65cd0e2203d29ebbeede78b4ab0a5922f749ce1492", size = 21450, upload-time = "2026-10-30T07:50:38.247Z" },
 ]
 
 [[package]]
@@ -1155,4 +1215,17 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/e3/05/b17359e1cefb4f909b5e40b1b90a496d987258916dbbf88e842c729f510e/urllib3-2.8.0.tar.gz", hash = "sha256:63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63", size = 458972, upload-time = "2026-09-15T19:29:36.253Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl", hash = "sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3", size = 135717, upload-time = "2026-09-15T19:29:34.577Z" },
+]
+
+[[package]]
+name = "youtube-transcript-api"
+version = "1.2.6"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "defusedxml" },
+    { name = "requests" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/fa/40/ef192655a268084853b2f196b5770e97566c7ada51864a2a303f06ca6585/youtube_transcript_api-1.2.6.tar.gz", hash = "sha256:5a31850bdf394ef3679c0356d681053e6f96d79fd93febdb9c8e32e69bd741a1", size = 471285, upload-time = "2026-12-03T12:10:49.685Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/22/7f/97ecdc6b79c12e0291382b925e228cbb654b3c4b4fffd6b391afe7fcb893/youtube_transcript_api-1.2.6-py3-none-any.whl", hash = "sha256:64d7229a1804cb217dc968e5388d178db59adb92c091867eb4b86f0a845d4fd5", size = 486277, upload-time = "2026-12-03T12:10:48.57Z" },
 ]

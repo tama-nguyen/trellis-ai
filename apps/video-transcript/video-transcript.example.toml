@@ -1,0 +1,34 @@
+# Example config for `trellis worker run video-transcript --config video-transcript.example.toml`.
+# Containers usually need no file: without --config the same settings come from
+# TRELLIS_EVENTS_TRANSPORT, TRELLIS_KAFKA_BOOTSTRAP_SERVERS, TRELLIS_DATABASE_URL, TRELLIS_HEALTH_*,
+# and the backend credentials from TRELLIS_API_URL, TRELLIS_API_INTERNAL_KEY,
+# TRELLIS_API_DELEGATED_USER_ID (the worker never sends an Authorization header).
+# ${VAR} is expanded from the environment; an unset variable stops the worker with exit 78.
+
+[pipeline]
+consumer_name = "video-transcript"  # inbox key and Kafka group.id: never rename casually
+failure_mode = "CONTINUE"
+concurrency = 1
+
+[pipeline.retry]
+# YouTube blocks are measured in minutes, not seconds (docs/evidence/TL-7-transcript-spike.md):
+# the last attempt reports FAILED to the backend, then the event goes to the DLQ.
+base_delay_ms = 2000
+max_delay_ms = 60000
+max_attempts = 4
+
+[transport]
+type = "kafka"
+bootstrap_servers = "${TRELLIS_KAFKA_BOOTSTRAP_SERVERS}"
+
+[worker]
+# proxy_url = "${TRELLIS_YOUTUBE_PROXY_URL}"   # optional residential proxy; a secret
+request_timeout_s = 15.0
+max_segments = 5000
+# default_translate_language = "vi"            # used only when the event has no translateTo
+
+[health]
+enabled = true
+host = "127.0.0.1"
+port = 9464
+shutdown_grace_s = 0
