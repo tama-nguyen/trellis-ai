@@ -6,7 +6,8 @@
   timeouts, 502/503/504, and 429 honouring ``Retry-After``. Only idempotent methods are retried,
   unless the request carries an ``Idempotency-Key`` header.
 * Every request sends ``x-correlation-id`` (from the log context) and ``traceparent``.
-* A 401 invalidates the cached token and is retried once with a fresh one.
+* A 401 invalidates a refreshable credential (bearer token) and is retried once; a static one
+  (internal key) is a configuration error and is raised as is.
 """
 
 import time
@@ -24,7 +25,7 @@ from trellis_core.config import ConfigModel
 from trellis_core.json_types import JsonValue
 from trellis_core.logs import LogKeys, get_logger
 from trellis_core.tracing import TRACEPARENT_HEADER, current_traceparent
-from trellis_sdk.auth import TokenProvider
+from trellis_sdk.auth import CredentialProvider
 from trellis_sdk.errors import TransportError, error_from_response
 
 CORRELATION_HEADER: Final = "x-correlation-id"
@@ -51,13 +52,13 @@ class TrellisHttpClient:
     def __init__(
         self,
         config: HttpClientConfig,
-        tokens: TokenProvider | None = None,
+        credentials: CredentialProvider | None = None,
         *,
         transport: httpx.BaseTransport | None = None,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self._config = config
-        self._tokens = tokens
+        self._credentials = credentials
         self._backoff = Backoff.from_config(config.retry)
         self._sleep = sleep
         self._client = httpx.Client(
@@ -103,8 +104,13 @@ class TrellisHttpClient:
                     self._wait(attempt, None, f"{type(exc).__name__}")
                     continue
                 raise TransportError(f"{method} {path}: {type(exc).__name__}: {exc}") from exc
-            if response.status_code == httpx.codes.UNAUTHORIZED and self._tokens and not refreshed:
-                self._tokens.invalidate()
+            if (
+                response.status_code == httpx.codes.UNAUTHORIZED
+                and self._credentials is not None
+                and self._credentials.refreshable
+                and not refreshed
+            ):
+                self._credentials.invalidate()
                 refreshed = True
                 continue
             if response.status_code < httpx.codes.BAD_REQUEST:
@@ -133,8 +139,8 @@ class TrellisHttpClient:
         traceparent = current_traceparent()
         if traceparent:
             headers.setdefault(TRACEPARENT_HEADER, traceparent)
-        if self._tokens is not None:
-            headers["Authorization"] = f"Bearer {self._tokens.get_token().token.get_secret_value()}"
+        if self._credentials is not None:
+            headers.update(self._credentials.headers())
         return headers
 
     def _wait(self, attempt: int, retry_after: float | None, reason: str) -> None:
