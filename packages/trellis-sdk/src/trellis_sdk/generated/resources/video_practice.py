@@ -2,6 +2,8 @@
 # Change the backend, run ./gradlew :trellis-app:exportApiContracts, then: scripts/contracts/generate.sh
 """Typed operations tagged ``video-practice``."""
 
+from trellis_sdk.generated.endpoints.http_names import HttpMethod
+from trellis_sdk.generated.endpoints.paths import VideoPracticePaths
 from trellis_sdk.generated.models.video_practice import (
     PracticeAnswerView,
     RecordPracticeAnswerRequest,
@@ -18,8 +20,8 @@ class VideoPracticeResource:
     def record_answer(self, body: RecordPracticeAnswerRequest) -> PracticeAnswerView:
         """``POST /api/video-practice/answers``."""
         response = self._http.request(
-            "POST",
-            "/api/video-practice/answers",
+            HttpMethod.POST,
+            VideoPracticePaths.RECORD_ANSWER,
             json=body.model_dump(mode="json", by_alias=True, exclude_none=True),
         )
         return PracticeAnswerView.model_validate_json(response.content)

@@ -5,6 +5,8 @@
 from typing import Literal
 from urllib.parse import quote
 
+from trellis_sdk.generated.endpoints.http_names import HeaderName, HttpMethod, QueryParam
+from trellis_sdk.generated.endpoints.paths import CoursePaths
 from trellis_sdk.generated.models.course import CourseDetailsRequest, CoursePage, CourseView
 from trellis_sdk.http import TrellisHttpClient
 
@@ -26,37 +28,39 @@ class CourseResource:
         """``GET /api/courses``."""
         params: dict[str, str] = {}
         if first is not None:
-            params["first"] = str(first)
+            params[QueryParam.FIRST] = str(first)
         if after is not None:
-            params["after"] = after
+            params[QueryParam.AFTER] = after
         if status is not None:
-            params["status"] = str(status)
+            params[QueryParam.STATUS] = str(status)
         if query is not None:
-            params["query"] = query
-        response = self._http.request("GET", "/api/courses", params=params)
+            params[QueryParam.QUERY] = query
+        response = self._http.request(HttpMethod.GET, CoursePaths.LIST_COURSES, params=params)
         return CoursePage.model_validate_json(response.content)
 
     def create_course(self, body: CourseDetailsRequest) -> CourseView:
         """``POST /api/courses``."""
         response = self._http.request(
-            "POST",
-            "/api/courses",
+            HttpMethod.POST,
+            CoursePaths.CREATE_COURSE,
             json=body.model_dump(mode="json", by_alias=True, exclude_none=True),
         )
         return CourseView.model_validate_json(response.content)
 
     def get_course(self, code: str) -> CourseView:
         """``GET /api/courses/{code}``."""
-        response = self._http.request("GET", f"/api/courses/{quote(str(code), safe='')}")
+        response = self._http.request(
+            HttpMethod.GET, CoursePaths.GET_COURSE.format(code=quote(str(code), safe=""))
+        )
         return CourseView.model_validate_json(response.content)
 
     def update_course(self, code: str, body: CourseDetailsRequest, *, if_match: str) -> CourseView:
         """``PUT /api/courses/{code}``."""
         headers: dict[str, str] = {}
-        headers["If-Match"] = if_match
+        headers[HeaderName.IF_MATCH] = if_match
         response = self._http.request(
-            "PUT",
-            f"/api/courses/{quote(str(code), safe='')}",
+            HttpMethod.PUT,
+            CoursePaths.UPDATE_COURSE.format(code=quote(str(code), safe="")),
             headers=headers,
             json=body.model_dump(mode="json", by_alias=True, exclude_none=True),
         )
@@ -64,10 +68,14 @@ class CourseResource:
 
     def activate_course(self, code: str) -> CourseView:
         """``POST /api/courses/{code}/activate``."""
-        response = self._http.request("POST", f"/api/courses/{quote(str(code), safe='')}/activate")
+        response = self._http.request(
+            HttpMethod.POST, CoursePaths.ACTIVATE_COURSE.format(code=quote(str(code), safe=""))
+        )
         return CourseView.model_validate_json(response.content)
 
     def archive_course(self, code: str) -> CourseView:
         """``POST /api/courses/{code}/archive``."""
-        response = self._http.request("POST", f"/api/courses/{quote(str(code), safe='')}/archive")
+        response = self._http.request(
+            HttpMethod.POST, CoursePaths.ARCHIVE_COURSE.format(code=quote(str(code), safe=""))
+        )
         return CourseView.model_validate_json(response.content)

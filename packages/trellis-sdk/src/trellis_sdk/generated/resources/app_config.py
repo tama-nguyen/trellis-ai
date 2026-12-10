@@ -2,6 +2,8 @@
 # Change the backend, run ./gradlew :trellis-app:exportApiContracts, then: scripts/contracts/generate.sh
 """Typed operations tagged ``app-config``."""
 
+from trellis_sdk.generated.endpoints.http_names import HttpMethod
+from trellis_sdk.generated.endpoints.paths import AppConfigPaths
 from trellis_sdk.generated.models.app_config import AppConfig
 from trellis_sdk.http import TrellisHttpClient
 
@@ -14,5 +16,5 @@ class AppConfigResource:
 
     def app_config(self) -> AppConfig:
         """``GET /api/app-config``."""
-        response = self._http.request("GET", "/api/app-config")
+        response = self._http.request(HttpMethod.GET, AppConfigPaths.APP_CONFIG)
         return AppConfig.model_validate_json(response.content)

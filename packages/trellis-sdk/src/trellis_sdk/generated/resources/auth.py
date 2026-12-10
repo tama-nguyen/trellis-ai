@@ -2,6 +2,8 @@
 # Change the backend, run ./gradlew :trellis-app:exportApiContracts, then: scripts/contracts/generate.sh
 """Typed operations tagged ``auth``."""
 
+from trellis_sdk.generated.endpoints.http_names import HttpMethod
+from trellis_sdk.generated.endpoints.paths import AuthPaths
 from trellis_sdk.generated.models.auth import (
     ActionTokenRequest,
     AuthenticatedUser,
@@ -25,16 +27,16 @@ class AuthResource:
     def forgot_password(self, body: ForgotPasswordRequest) -> None:
         """``POST /api/auth/forgot-password``."""
         self._http.request(
-            "POST",
-            "/api/auth/forgot-password",
+            HttpMethod.POST,
+            AuthPaths.FORGOT_PASSWORD,
             json=body.model_dump(mode="json", by_alias=True, exclude_none=True),
         )
 
     def login(self, body: LoginRequest) -> AuthTokens:
         """``POST /api/auth/login``."""
         response = self._http.request(
-            "POST",
-            "/api/auth/login",
+            HttpMethod.POST,
+            AuthPaths.LOGIN,
             json=body.model_dump(mode="json", by_alias=True, exclude_none=True),
         )
         return AuthTokens.model_validate_json(response.content)
@@ -42,21 +44,21 @@ class AuthResource:
     def logout(self, body: LogoutRequest) -> None:
         """``POST /api/auth/logout``."""
         self._http.request(
-            "POST",
-            "/api/auth/logout",
+            HttpMethod.POST,
+            AuthPaths.LOGOUT,
             json=body.model_dump(mode="json", by_alias=True, exclude_none=True),
         )
 
     def me(self) -> AuthenticatedUser:
         """``GET /api/auth/me``."""
-        response = self._http.request("GET", "/api/auth/me")
+        response = self._http.request(HttpMethod.GET, AuthPaths.ME)
         return AuthenticatedUser.model_validate_json(response.content)
 
     def refresh(self, body: RefreshRequest) -> AuthTokens:
         """``POST /api/auth/refresh``."""
         response = self._http.request(
-            "POST",
-            "/api/auth/refresh",
+            HttpMethod.POST,
+            AuthPaths.REFRESH,
             json=body.model_dump(mode="json", by_alias=True, exclude_none=True),
         )
         return AuthTokens.model_validate_json(response.content)
@@ -64,23 +66,23 @@ class AuthResource:
     def register(self, body: RegisterRequest) -> None:
         """``POST /api/auth/register``."""
         self._http.request(
-            "POST",
-            "/api/auth/register",
+            HttpMethod.POST,
+            AuthPaths.REGISTER,
             json=body.model_dump(mode="json", by_alias=True, exclude_none=True),
         )
 
     def reset_password(self, body: ResetPasswordRequest) -> None:
         """``POST /api/auth/reset-password``."""
         self._http.request(
-            "POST",
-            "/api/auth/reset-password",
+            HttpMethod.POST,
+            AuthPaths.RESET_PASSWORD,
             json=body.model_dump(mode="json", by_alias=True, exclude_none=True),
         )
 
     def verify_email(self, body: ActionTokenRequest) -> None:
         """``POST /api/auth/verify-email``."""
         self._http.request(
-            "POST",
-            "/api/auth/verify-email",
+            HttpMethod.POST,
+            AuthPaths.VERIFY_EMAIL,
             json=body.model_dump(mode="json", by_alias=True, exclude_none=True),
         )

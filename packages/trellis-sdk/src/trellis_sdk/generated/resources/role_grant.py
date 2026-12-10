@@ -5,6 +5,8 @@
 from typing import Literal
 from urllib.parse import quote
 
+from trellis_sdk.generated.endpoints.http_names import HeaderName, HttpMethod, QueryParam
+from trellis_sdk.generated.endpoints.paths import RoleGrantPaths
 from trellis_sdk.generated.models.role_grant import RoleGrantPage, RoleGrantRequest, RoleGrantView
 from trellis_sdk.http import TrellisHttpClient
 
@@ -29,29 +31,29 @@ class RoleGrantResource:
         """``GET /api/platform/role-grants``."""
         params: dict[str, str] = {}
         if first is not None:
-            params["first"] = str(first)
+            params[QueryParam.FIRST] = str(first)
         if after is not None:
-            params["after"] = after
+            params[QueryParam.AFTER] = after
         if subject_type is not None:
-            params["subjectType"] = str(subject_type)
+            params[QueryParam.SUBJECT_TYPE] = str(subject_type)
         if subject_id is not None:
-            params["subjectId"] = subject_id
+            params[QueryParam.SUBJECT_ID] = subject_id
         if role is not None:
-            params["role"] = role
+            params[QueryParam.ROLE] = role
         if scope_type is not None:
-            params["scopeType"] = scope_type
+            params[QueryParam.SCOPE_TYPE] = scope_type
         if scope_id is not None:
-            params["scopeId"] = scope_id
-        response = self._http.request("GET", "/api/platform/role-grants", params=params)
+            params[QueryParam.SCOPE_ID] = scope_id
+        response = self._http.request(HttpMethod.GET, RoleGrantPaths.LIST, params=params)
         return RoleGrantPage.model_validate_json(response.content)
 
     def grant(self, body: RoleGrantRequest, *, idempotency_key: str) -> RoleGrantView:
         """``POST /api/platform/role-grants``."""
         headers: dict[str, str] = {}
-        headers["Idempotency-Key"] = idempotency_key
+        headers[HeaderName.IDEMPOTENCY_KEY] = idempotency_key
         response = self._http.request(
-            "POST",
-            "/api/platform/role-grants",
+            HttpMethod.POST,
+            RoleGrantPaths.GRANT,
             headers=headers,
             json=body.model_dump(mode="json", by_alias=True, exclude_none=True),
         )
@@ -59,4 +61,6 @@ class RoleGrantResource:
 
     def revoke(self, id: int) -> None:
         """``DELETE /api/platform/role-grants/{id}``."""
-        self._http.request("DELETE", f"/api/platform/role-grants/{quote(str(id), safe='')}")
+        self._http.request(
+            HttpMethod.DELETE, RoleGrantPaths.REVOKE.format(id=quote(str(id), safe=""))
+        )

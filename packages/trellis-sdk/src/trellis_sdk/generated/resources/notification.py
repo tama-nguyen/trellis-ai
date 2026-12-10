@@ -5,6 +5,8 @@
 from typing import Literal
 from urllib.parse import quote
 
+from trellis_sdk.generated.endpoints.http_names import HeaderName, HttpMethod, QueryParam
+from trellis_sdk.generated.endpoints.paths import NotificationPaths
 from trellis_sdk.generated.models.notification import (
     NotificationContentRequest,
     NotificationPage,
@@ -30,28 +32,33 @@ class NotificationResource:
         """``GET /api/notifications``."""
         params: dict[str, str] = {}
         if first is not None:
-            params["first"] = str(first)
+            params[QueryParam.FIRST] = str(first)
         if after is not None:
-            params["after"] = after
+            params[QueryParam.AFTER] = after
         if audience is not None:
-            params["audience"] = str(audience)
+            params[QueryParam.AUDIENCE] = str(audience)
         if query is not None:
-            params["query"] = query
-        response = self._http.request("GET", "/api/notifications", params=params)
+            params[QueryParam.QUERY] = query
+        response = self._http.request(
+            HttpMethod.GET, NotificationPaths.LIST_NOTIFICATIONS, params=params
+        )
         return NotificationPage.model_validate_json(response.content)
 
     def create_notification(self, body: NotificationContentRequest) -> NotificationView:
         """``POST /api/notifications``."""
         response = self._http.request(
-            "POST",
-            "/api/notifications",
+            HttpMethod.POST,
+            NotificationPaths.CREATE_NOTIFICATION,
             json=body.model_dump(mode="json", by_alias=True, exclude_none=True),
         )
         return NotificationView.model_validate_json(response.content)
 
     def get_notification(self, code: str) -> NotificationView:
         """``GET /api/notifications/{code}``."""
-        response = self._http.request("GET", f"/api/notifications/{quote(str(code), safe='')}")
+        response = self._http.request(
+            HttpMethod.GET,
+            NotificationPaths.GET_NOTIFICATION.format(code=quote(str(code), safe="")),
+        )
         return NotificationView.model_validate_json(response.content)
 
     def update_notification(
@@ -59,10 +66,10 @@ class NotificationResource:
     ) -> NotificationView:
         """``PUT /api/notifications/{code}``."""
         headers: dict[str, str] = {}
-        headers["If-Match"] = if_match
+        headers[HeaderName.IF_MATCH] = if_match
         response = self._http.request(
-            "PUT",
-            f"/api/notifications/{quote(str(code), safe='')}",
+            HttpMethod.PUT,
+            NotificationPaths.UPDATE_NOTIFICATION.format(code=quote(str(code), safe="")),
             headers=headers,
             json=body.model_dump(mode="json", by_alias=True, exclude_none=True),
         )
@@ -71,7 +78,8 @@ class NotificationResource:
     def archive_notification(self, code: str) -> NotificationView:
         """``POST /api/notifications/{code}/archive``."""
         response = self._http.request(
-            "POST", f"/api/notifications/{quote(str(code), safe='')}/archive"
+            HttpMethod.POST,
+            NotificationPaths.ARCHIVE_NOTIFICATION.format(code=quote(str(code), safe="")),
         )
         return NotificationView.model_validate_json(response.content)
 
@@ -81,8 +89,10 @@ class NotificationResource:
         """``POST /api/notifications/{code}/publish``."""
         headers: dict[str, str] = {}
         if idempotency_key is not None:
-            headers["Idempotency-Key"] = idempotency_key
+            headers[HeaderName.IDEMPOTENCY_KEY] = idempotency_key
         response = self._http.request(
-            "POST", f"/api/notifications/{quote(str(code), safe='')}/publish", headers=headers
+            HttpMethod.POST,
+            NotificationPaths.PUBLISH_NOTIFICATION.format(code=quote(str(code), safe="")),
+            headers=headers,
         )
         return NotificationView.model_validate_json(response.content)

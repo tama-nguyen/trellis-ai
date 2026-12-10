@@ -7,6 +7,8 @@ from urllib.parse import quote
 
 from pydantic import TypeAdapter
 
+from trellis_sdk.generated.endpoints.http_names import HttpMethod, QueryParam
+from trellis_sdk.generated.endpoints.paths import OpsPaths
 from trellis_sdk.generated.models.ops import RebuildResponse, ReplayResponse
 from trellis_sdk.http import TrellisHttpClient
 
@@ -23,20 +25,22 @@ class OpsResource:
         """``POST /api/ops/events/{eventType}/dlq/replay``."""
         params: dict[str, str] = {}
         if max is not None:
-            params["max"] = str(max)
+            params[QueryParam.MAX] = str(max)
         response = self._http.request(
-            "POST", f"/api/ops/events/{quote(str(event_type), safe='')}/dlq/replay", params=params
+            HttpMethod.POST,
+            OpsPaths.REPLAY.format(eventType=quote(str(event_type), safe="")),
+            params=params,
         )
         return ReplayResponse.model_validate_json(response.content)
 
     def read_models(self) -> list[str]:
         """``GET /api/ops/read-models``."""
-        response = self._http.request("GET", "/api/ops/read-models")
+        response = self._http.request(HttpMethod.GET, OpsPaths.READ_MODELS)
         return _READ_MODELS_RESPONSE.validate_json(response.content)
 
     def rebuild(self, name: str) -> RebuildResponse:
         """``POST /api/ops/read-models/{name}/rebuild``."""
         response = self._http.request(
-            "POST", f"/api/ops/read-models/{quote(str(name), safe='')}/rebuild"
+            HttpMethod.POST, OpsPaths.REBUILD.format(name=quote(str(name), safe=""))
         )
         return RebuildResponse.model_validate_json(response.content)

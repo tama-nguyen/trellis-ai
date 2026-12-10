@@ -2,6 +2,8 @@
 # Change the backend, run ./gradlew :trellis-app:exportApiContracts, then: scripts/contracts/generate.sh
 """Typed operations tagged ``audit-event``."""
 
+from trellis_sdk.generated.endpoints.http_names import HttpMethod, QueryParam
+from trellis_sdk.generated.endpoints.paths import AuditEventPaths
 from trellis_sdk.generated.models.audit_event import AuditEventPage
 from trellis_sdk.http import TrellisHttpClient
 
@@ -26,18 +28,18 @@ class AuditEventResource:
         """``GET /api/platform/audit-events``."""
         params: dict[str, str] = {}
         if first is not None:
-            params["first"] = str(first)
+            params[QueryParam.FIRST] = str(first)
         if after is not None:
-            params["after"] = after
+            params[QueryParam.AFTER] = after
         if aggregate_type is not None:
-            params["aggregateType"] = aggregate_type
+            params[QueryParam.AGGREGATE_TYPE] = aggregate_type
         if aggregate_id is not None:
-            params["aggregateId"] = aggregate_id
+            params[QueryParam.AGGREGATE_ID] = aggregate_id
         if actor_id is not None:
-            params["actorId"] = actor_id
+            params[QueryParam.ACTOR_ID] = actor_id
         if occurred_from is not None:
-            params["occurredFrom"] = occurred_from
+            params[QueryParam.OCCURRED_FROM] = occurred_from
         if occurred_to is not None:
-            params["occurredTo"] = occurred_to
-        response = self._http.request("GET", "/api/platform/audit-events", params=params)
+            params[QueryParam.OCCURRED_TO] = occurred_to
+        response = self._http.request(HttpMethod.GET, AuditEventPaths.SEARCH, params=params)
         return AuditEventPage.model_validate_json(response.content)
