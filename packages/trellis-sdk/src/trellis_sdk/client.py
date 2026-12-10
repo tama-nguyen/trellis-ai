@@ -20,7 +20,7 @@ from trellis_sdk.auth import (
     InternalKeyProvider,
     StaticTokenProvider,
 )
-from trellis_sdk.generated.resources import GeneratedResources
+from trellis_sdk.generated.resource_registry import GeneratedResources
 from trellis_sdk.http import HttpClientConfig, TrellisHttpClient
 
 

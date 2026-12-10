@@ -2,8 +2,8 @@
 
 from typing import Protocol
 
-from trellis_sdk.generated import models
-from trellis_sdk.generated.resources import VideoTranscriptResource
+from trellis_sdk.generated.models.video_transcript import RecordTranscriptResultRequest
+from trellis_sdk.generated.resources.video_transcript import VideoTranscriptResource
 from trellis_video_transcript.model import TranscriptResult
 
 
@@ -19,5 +19,5 @@ class SdkResultSink:
 
     def send(self, transcript_id: str, result: TranscriptResult) -> None:
         # Validating through the generated model keeps the body in step with the OpenAPI contract.
-        body = models.RecordTranscriptResultRequest.model_validate(result.to_body())
+        body = RecordTranscriptResultRequest.model_validate(result.to_body())
         self._resource.record_result(transcript_id, body)
