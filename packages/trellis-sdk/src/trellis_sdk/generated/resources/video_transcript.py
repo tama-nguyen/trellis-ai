@@ -8,9 +8,12 @@ from trellis_sdk.generated.endpoints.http_names import HttpMethod
 from trellis_sdk.generated.endpoints.paths import VideoTranscriptPaths
 from trellis_sdk.generated.models.video_transcript import (
     RecordTranscriptResultRequest,
+    RecordTranslationResultRequest,
     RequestTranscriptRequest,
+    RequestTranslationRequest,
     SaveTranslationRequest,
     TranscriptView,
+    TranslationRequestView,
     TranslationView,
 )
 from trellis_sdk.http import TrellisHttpClient
@@ -46,6 +49,40 @@ class VideoTranscriptResource:
             json=body.model_dump(mode="json", by_alias=True, exclude_none=True),
         )
         return TranscriptView.model_validate_json(response.content)
+
+    def request_translation(
+        self, id: str, body: RequestTranslationRequest
+    ) -> TranslationRequestView:
+        """``POST /api/video-transcripts/{id}/translation-requests``."""
+        response = self._http.request(
+            HttpMethod.POST,
+            VideoTranscriptPaths.REQUEST_TRANSLATION.format(id=quote(str(id), safe="")),
+            json=body.model_dump(mode="json", by_alias=True, exclude_none=True),
+        )
+        return TranslationRequestView.model_validate_json(response.content)
+
+    def get_translation_request(self, id: str, language: str) -> TranslationRequestView:
+        """``GET /api/video-transcripts/{id}/translation-requests/{language}``."""
+        response = self._http.request(
+            HttpMethod.GET,
+            VideoTranscriptPaths.GET_TRANSLATION_REQUEST.format(
+                id=quote(str(id), safe=""), language=quote(str(language), safe="")
+            ),
+        )
+        return TranslationRequestView.model_validate_json(response.content)
+
+    def record_translation_result(
+        self, id: str, language: str, body: RecordTranslationResultRequest
+    ) -> TranslationRequestView:
+        """``PUT /api/video-transcripts/{id}/translation-requests/{language}/result``."""
+        response = self._http.request(
+            HttpMethod.PUT,
+            VideoTranscriptPaths.RECORD_TRANSLATION_RESULT.format(
+                id=quote(str(id), safe=""), language=quote(str(language), safe="")
+            ),
+            json=body.model_dump(mode="json", by_alias=True, exclude_none=True),
+        )
+        return TranslationRequestView.model_validate_json(response.content)
 
     def get_translation(self, id: str, language: str) -> TranslationView:
         """``GET /api/video-transcripts/{id}/translations/{language}``."""

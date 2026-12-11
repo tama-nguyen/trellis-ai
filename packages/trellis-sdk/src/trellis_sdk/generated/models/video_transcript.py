@@ -24,6 +24,12 @@ class Outcome(StrEnum):
     FAILED = "FAILED"
 
 
+class FailureCode1(StrEnum):
+    NOT_CONFIGURED = "NOT_CONFIGURED"
+    OUTPUT_INVALID = "OUTPUT_INVALID"
+    UPSTREAM_ERROR = "UPSTREAM_ERROR"
+
+
 class RequestTranscriptRequest(BaseModel):
     model_config = ConfigDict(
         extra="ignore",
@@ -34,8 +40,17 @@ class RequestTranscriptRequest(BaseModel):
     video_id: Annotated[str, Field(alias="videoId")]
 
 
+class RequestTranslationRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    target_language: Annotated[str, Field(alias="targetLanguage")]
+
+
 class Engine(StrEnum):
     BROWSER_ON_DEVICE = "BROWSER_ON_DEVICE"
+    SERVER_MACHINE = "SERVER_MACHINE"
 
 
 class Segment(BaseModel):
@@ -81,10 +96,36 @@ class TrackRequest(BaseModel):
     source_language: Annotated[str, Field(alias="sourceLanguage")]
 
 
+class FailureCode2(StrEnum):
+    NO_CAPTIONS = "NO_CAPTIONS"
+    VIDEO_UNAVAILABLE = "VIDEO_UNAVAILABLE"
+    LOGIN_REQUIRED = "LOGIN_REQUIRED"
+    LANGUAGE_UNAVAILABLE = "LANGUAGE_UNAVAILABLE"
+    UPSTREAM_BLOCKED = "UPSTREAM_BLOCKED"
+    UPSTREAM_ERROR = "UPSTREAM_ERROR"
+
+
 class Status4(StrEnum):
     PENDING = "PENDING"
     READY = "READY"
     FAILED = "FAILED"
+
+
+class FailureCode3(StrEnum):
+    NOT_CONFIGURED = "NOT_CONFIGURED"
+    OUTPUT_INVALID = "OUTPUT_INVALID"
+    UPSTREAM_ERROR = "UPSTREAM_ERROR"
+
+
+class TranslationRequestView(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    failure_code: Annotated[FailureCode3 | None, Field(alias="failureCode")] = None
+    status: Status4
+    target_language: Annotated[str, Field(alias="targetLanguage")]
+    transcript_id: Annotated[str, Field(alias="transcriptId")]
 
 
 class TranslationView(BaseModel):
@@ -130,6 +171,16 @@ class RecordTranscriptResultRequest(BaseModel):
     video: VideoInfoRequest | None = None
 
 
+class RecordTranslationResultRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    failure_code: Annotated[FailureCode1 | None, Field(alias="failureCode")] = None
+    outcome: Outcome
+    segments: list[SegmentRequest] | None = None
+
+
 class SaveTranslationRequest(BaseModel):
     model_config = ConfigDict(
         extra="ignore",
@@ -146,7 +197,7 @@ class TranscriptView(BaseModel):
     )
     available_translations: Annotated[list[str], Field(alias="availableTranslations")]
     completed_at: Annotated[AwareDatetime | None, Field(alias="completedAt")] = None
-    failure_code: Annotated[FailureCode | None, Field(alias="failureCode")] = None
+    failure_code: Annotated[FailureCode2 | None, Field(alias="failureCode")] = None
     id: str
     language: str
     requested_at: Annotated[AwareDatetime, Field(alias="requestedAt")]

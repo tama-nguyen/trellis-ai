@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trellis.dev/contracts/events/video.transcript.translation.requested/v1.schema.json",
+  "title": "VideoTranscriptTranslationRequestedV1",
+  "description": "Payload of video.transcript.translation.requested v1, emitted by the learning-content module when a ready transcript has to be translated on the server (for browsers without an on-device translator). The worker reads the segments through GET /api/video-transcripts/{transcriptId} and answers through PUT /api/video-transcripts/{transcriptId}/translation-requests/{targetLanguage}/result, not through an event.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["transcriptId", "sourceLanguage", "targetLanguage", "requestedAt"],
+  "properties": {
+    "transcriptId": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+    "sourceLanguage": { "type": "string", "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$" },
+    "targetLanguage": { "type": "string", "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$" },
+    "requestedAt": { "type": "string", "format": "date-time" }
+  }
+}

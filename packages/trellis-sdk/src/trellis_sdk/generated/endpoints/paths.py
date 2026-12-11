@@ -80,5 +80,10 @@ class VideoTranscriptPaths:
     REQUEST_TRANSCRIPT: Final = "/api/video-transcripts"
     GET_TRANSCRIPT: Final = "/api/video-transcripts/{id}"
     RECORD_RESULT: Final = "/api/video-transcripts/{id}/result"
+    REQUEST_TRANSLATION: Final = "/api/video-transcripts/{id}/translation-requests"
+    GET_TRANSLATION_REQUEST: Final = "/api/video-transcripts/{id}/translation-requests/{language}"
+    RECORD_TRANSLATION_RESULT: Final = (
+        "/api/video-transcripts/{id}/translation-requests/{language}/result"
+    )
     GET_TRANSLATION: Final = "/api/video-transcripts/{id}/translations/{language}"
     SAVE_TRANSLATION: Final = "/api/video-transcripts/{id}/translations/{language}"
