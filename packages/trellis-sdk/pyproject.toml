@@ -7,6 +7,8 @@ license = "Apache-2.0"
 dependencies = [
     "trellis-core",
     "httpx>=0.27,<1",
+    # The generated models use EmailStr (auth requests), which needs email-validator at import time.
+    "pydantic[email]>=2.7",
 ]
 
 [tool.uv.sources]

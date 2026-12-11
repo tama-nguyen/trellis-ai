@@ -16,7 +16,7 @@ from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from trellis_core.secrets import SecretRegistry
@@ -70,6 +70,20 @@ class TrellisSettings(BaseSettings):
     """Backend base URL for the SDK; a profile may provide it instead."""
     api_token: SecretStr | None = None
     """Personal access token for the SDK. Prefer a profile file with mode 0600 on laptops."""
+    api_internal_key: SecretStr | None = None
+    """Shared key of the backend's trusted-service mode (sent as ``X-Internal-Key``). Mutually
+    exclusive with ``api_token``; needs ``api_delegated_user_id``."""
+    api_delegated_user_id: str | None = Field(default=None, pattern=r"^[1-9][0-9]{0,18}$")
+    """Native user (decimal Long id) the service acts as (sent as ``X-User-Id``). Validated here so a
+    typo fails at startup instead of as a 401 on the first request."""
+
+    anthropic_api_key: SecretStr | None = None
+    """Anthropic API key of the translation provider (``video-translation`` worker). Unset: that
+    worker reports every request as ``NOT_CONFIGURED`` instead of translating."""
+
+    supadata_api_key: SecretStr | None = None
+    """API key of the hosted caption service (Supadata) the ``video-transcript`` worker tries first
+    for requesters that cannot hear the video themselves (phones, tablets). Unset: YouTube only."""
 
     # -- worker defaults, used by `trellis worker run <name>` when no --config file is given ------
     # (container mode; names agreed with docker/compose.yml `x-worker-env`).
@@ -91,7 +105,10 @@ def get_settings() -> TrellisSettings:
     settings = TrellisSettings()
     registry = SecretRegistry.default()
     registry.register(f"{ENV_PREFIX}API_TOKEN", settings.api_token)
+    registry.register(f"{ENV_PREFIX}API_INTERNAL_KEY", settings.api_internal_key)
     registry.register(f"{ENV_PREFIX}DATABASE_URL", settings.database_url)
+    registry.register(f"{ENV_PREFIX}ANTHROPIC_API_KEY", settings.anthropic_api_key)
+    registry.register(f"{ENV_PREFIX}SUPADATA_API_KEY", settings.supadata_api_key)
     if settings.database_url is not None:
         # The password alone also shows up (driver errors echo parts of the URL).
         password = urlsplit(settings.database_url.get_secret_value()).password

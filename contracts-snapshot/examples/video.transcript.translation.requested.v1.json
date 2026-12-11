@@ -1,0 +1,17 @@
+{
+  "eventId": "01a1d97f-e500-7d85-a591-84b62830fb13",
+  "eventType": "video.transcript.translation.requested",
+  "eventVersion": 1,
+  "aggregateType": "VideoTranslationRequest",
+  "aggregateId": "2001",
+  "occurredAt": "2026-12-11T10:00:00Z",
+  "producer": "trellis-backend",
+  "correlationId": "req-7c2d9e4f",
+  "traceparent": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+  "payload": {
+    "transcriptId": "1001",
+    "sourceLanguage": "zh",
+    "targetLanguage": "vi",
+    "requestedAt": "2026-12-11T10:00:00Z"
+  }
+}

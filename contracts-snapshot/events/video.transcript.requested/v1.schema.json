@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://trellis.dev/contracts/events/video.transcript.requested/v1.schema.json",
+  "title": "VideoTranscriptRequestedV1",
+  "description": "Payload of video.transcript.requested v1, emitted by the learning-content module when a transcript for a video and language has to be fetched. The worker answers through PUT /api/video-transcripts/{id}/result, not through an event.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["transcriptId", "videoId", "language", "translateTo", "requestedAt"],
+  "properties": {
+    "transcriptId": { "type": "string", "pattern": "^[1-9][0-9]*$" },
+    "videoId": { "type": "string", "pattern": "^[A-Za-z0-9_-]{11}$" },
+    "language": { "type": "string", "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$" },
+    "translateTo": { "type": ["string", "null"], "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$" },
+    "preferHostedCaptions": {
+      "type": "boolean",
+      "default": false,
+      "description": "The requester cannot hear the video itself (a phone or tablet browser), so the worker tries the hosted caption service before YouTube. Absent means false."
+    },
+    "requestedAt": { "type": "string", "format": "date-time" }
+  }
+}

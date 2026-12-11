@@ -1,0 +1,39 @@
+[project]
+name = "trellis-video-transcript"
+version = "0.1.0"
+description = "Worker: fetches YouTube captions (and an optional translation) for video.transcript.requested v1 and reports the result to the backend."
+requires-python = ">=3.12,<3.13"
+license = "Apache-2.0"
+dependencies = [
+    "trellis-core",
+    "trellis-events",
+    "trellis-sdk",
+    "httpx>=0.27,<1",
+    # Exact pin: the library scrapes YouTube's internal player API, so a minor release can change
+    # behaviour (error classes, translation handling). 1.2.6 is the version measured in
+    # docs/evidence/TL-7-transcript-spike.md; bump it only together with a new measurement.
+    "youtube-transcript-api==1.2.6",
+    # The library fetches through requests and has no timeout of its own; we set one on its session.
+    "requests>=2.32,<3",
+    # Translation provider of the video-translation worker (server-side translation for browsers
+    # without an on-device translator).
+    "anthropic>=0.70,<1",
+]
+
+[project.optional-dependencies]
+# Image builds pick transports with WORKER_EXTRAS (Dockerfile), e.g. "kafka postgres".
+kafka = ["trellis-events[kafka]"]
+postgres = ["trellis-events[postgres]"]
+
+[project.entry-points."trellis.workers"]
+video-transcript = "trellis_video_transcript.worker:VideoTranscriptWorker"
+video-translation = "trellis_video_transcript.translation.worker:VideoTranslationWorker"
+
+[tool.uv.sources]
+trellis-core = { workspace = true }
+trellis-events = { workspace = true }
+trellis-sdk = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
