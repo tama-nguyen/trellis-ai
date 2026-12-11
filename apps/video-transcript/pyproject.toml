@@ -15,6 +15,9 @@ dependencies = [
     "youtube-transcript-api==1.2.6",
     # The library fetches through requests and has no timeout of its own; we set one on its session.
     "requests>=2.32,<3",
+    # Translation provider of the video-translation worker (server-side translation for browsers
+    # without an on-device translator).
+    "anthropic>=0.70,<1",
 ]
 
 [project.optional-dependencies]
@@ -24,6 +27,7 @@ postgres = ["trellis-events[postgres]"]
 
 [project.entry-points."trellis.workers"]
 video-transcript = "trellis_video_transcript.worker:VideoTranscriptWorker"
+video-translation = "trellis_video_transcript.translation.worker:VideoTranslationWorker"
 
 [tool.uv.sources]
 trellis-core = { workspace = true }

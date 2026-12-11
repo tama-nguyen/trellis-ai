@@ -77,6 +77,10 @@ class TrellisSettings(BaseSettings):
     """Native user (decimal Long id) the service acts as (sent as ``X-User-Id``). Validated here so a
     typo fails at startup instead of as a 401 on the first request."""
 
+    anthropic_api_key: SecretStr | None = None
+    """Anthropic API key of the translation provider (``video-translation`` worker). Unset: that
+    worker reports every request as ``NOT_CONFIGURED`` instead of translating."""
+
     # -- worker defaults, used by `trellis worker run <name>` when no --config file is given ------
     # (container mode; names agreed with docker/compose.yml `x-worker-env`).
     events_transport: EventsTransport = EventsTransport.INMEMORY
@@ -99,6 +103,7 @@ def get_settings() -> TrellisSettings:
     registry.register(f"{ENV_PREFIX}API_TOKEN", settings.api_token)
     registry.register(f"{ENV_PREFIX}API_INTERNAL_KEY", settings.api_internal_key)
     registry.register(f"{ENV_PREFIX}DATABASE_URL", settings.database_url)
+    registry.register(f"{ENV_PREFIX}ANTHROPIC_API_KEY", settings.anthropic_api_key)
     if settings.database_url is not None:
         # The password alone also shows up (driver errors echo parts of the URL).
         password = urlsplit(settings.database_url.get_secret_value()).password
