@@ -13,6 +13,7 @@
     "videoId": "dQw4w9WgXcQ",
     "language": "en",
     "translateTo": "vi",
+    "preferHostedCaptions": true,
     "requestedAt": "2026-12-09T10:00:00Z"
   }
 }

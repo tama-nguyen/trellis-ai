@@ -36,6 +36,7 @@ class RequestTranscriptRequest(BaseModel):
         populate_by_name=True,
     )
     language: str
+    prefer_hosted_captions: Annotated[bool | None, Field(alias="preferHostedCaptions")] = None
     translate_to: Annotated[str | None, Field(alias="translateTo")] = None
     video_id: Annotated[str, Field(alias="videoId")]
 

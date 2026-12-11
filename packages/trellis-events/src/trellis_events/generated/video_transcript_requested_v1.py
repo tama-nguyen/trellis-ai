@@ -23,6 +23,13 @@ class VideoTranscriptRequestedV1(BaseModel):
     translate_to: Annotated[
         str | None, Field(alias="translateTo", pattern="^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
     ]
+    prefer_hosted_captions: Annotated[
+        bool | None,
+        Field(
+            alias="preferHostedCaptions",
+            description="The requester cannot hear the video itself (a phone or tablet browser), so the worker tries the hosted caption service before YouTube. Absent means false.",
+        ),
+    ] = False
     requested_at: Annotated[AwareDatetime, Field(alias="requestedAt")]
 
 
