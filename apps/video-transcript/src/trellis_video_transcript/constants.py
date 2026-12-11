@@ -9,6 +9,15 @@ WATCH_URL_TEMPLATE: Final = "https://www.youtube.com/watch?v={video_id}"
 
 MS_PER_SECOND: Final = 1000
 
+# Hosted caption service (Supadata, https://docs.supadata.ai/get-transcript).
+SUPADATA_TRANSCRIPT_URL: Final = "https://api.supadata.ai/v1/transcript"
+SUPADATA_JOB_URL_TEMPLATE: Final = "https://api.supadata.ai/v1/transcript/{job_id}"
+SUPADATA_KEY_HEADER: Final = "x-api-key"
+# "native" returns existing captions only; "generate" would spend credits on AI speech-to-text.
+SUPADATA_MODE: Final = "native"
+# The docs recommend polling an asynchronous job (videos over 20 minutes) about once a second.
+SUPADATA_POLL_INTERVAL_S: Final = 1.0
+
 # Substrings of VideoUnplayable.reason that mean "an account is needed" rather than "gone".
 LOGIN_REASON_MARKERS: Final = ("sign in", "log in", "login", "age")
 

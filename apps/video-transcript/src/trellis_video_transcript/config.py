@@ -16,3 +16,6 @@ class VideoTranscriptConfig(ConfigModel):
     """Per-request timeout for YouTube and oEmbed; the caption library has none of its own."""
     max_segments: Annotated[int, Field(ge=1, le=MAX_SEGMENTS_LIMIT)] = 5000
     """Longer transcripts are cut here (logged); the cap is the backend's own limit."""
+    supadata_job_timeout_s: Annotated[float, Field(gt=0, le=600)] = 90.0
+    """How long to wait for an asynchronous hosted-caption job (videos over 20 minutes) before
+    falling back to YouTube."""

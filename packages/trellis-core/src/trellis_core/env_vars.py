@@ -81,6 +81,10 @@ class TrellisSettings(BaseSettings):
     """Anthropic API key of the translation provider (``video-translation`` worker). Unset: that
     worker reports every request as ``NOT_CONFIGURED`` instead of translating."""
 
+    supadata_api_key: SecretStr | None = None
+    """API key of the hosted caption service (Supadata) the ``video-transcript`` worker tries first
+    for requesters that cannot hear the video themselves (phones, tablets). Unset: YouTube only."""
+
     # -- worker defaults, used by `trellis worker run <name>` when no --config file is given ------
     # (container mode; names agreed with docker/compose.yml `x-worker-env`).
     events_transport: EventsTransport = EventsTransport.INMEMORY
@@ -104,6 +108,7 @@ def get_settings() -> TrellisSettings:
     registry.register(f"{ENV_PREFIX}API_INTERNAL_KEY", settings.api_internal_key)
     registry.register(f"{ENV_PREFIX}DATABASE_URL", settings.database_url)
     registry.register(f"{ENV_PREFIX}ANTHROPIC_API_KEY", settings.anthropic_api_key)
+    registry.register(f"{ENV_PREFIX}SUPADATA_API_KEY", settings.supadata_api_key)
     if settings.database_url is not None:
         # The password alone also shows up (driver errors echo parts of the URL).
         password = urlsplit(settings.database_url.get_secret_value()).password

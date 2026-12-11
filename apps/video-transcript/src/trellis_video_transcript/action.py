@@ -48,6 +48,7 @@ class RecordTranscript[TxT]:
             video_id=payload.video_id,
             language=payload.language,
             translate_to=payload.translate_to,
+            prefer_hosted=bool(payload.prefer_hosted_captions),
         )
         envelope = event.envelope
         try:

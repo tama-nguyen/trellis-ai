@@ -17,7 +17,6 @@ from youtube_transcript_api import (
     AgeRestricted,
     CouldNotRetrieveTranscript,
     FetchedTranscript,
-    FetchedTranscriptSnippet,
     IpBlocked,
     NoTranscriptFound,
     NotTranslatable,
@@ -56,6 +55,19 @@ _BLOCKED: Final = (IpBlocked, RequestBlocked, PoTokenRequired)
 _GONE: Final = (VideoUnavailable, InvalidVideoId)
 _NO_CAPTIONS: Final = (TranscriptsDisabled, NoTranscriptFound)
 _TRANSLATION_REFUSED: Final = (NotTranslatable, TranslationLanguageNotAvailable)
+
+
+class CaptionSnippet(Protocol):
+    """One caption line, timed in seconds; what both caption sources hand to :func:`bound_segments`."""
+
+    @property
+    def text(self) -> str: ...
+
+    @property
+    def start(self) -> float: ...
+
+    @property
+    def duration(self) -> float: ...
 
 
 class CaptionSource(Protocol):
@@ -206,9 +218,7 @@ class BoundedSegments:
     """True when segments or text were dropped or shortened to fit the limits."""
 
 
-def bound_segments(
-    snippets: Iterable[FetchedTranscriptSnippet], max_segments: int
-) -> BoundedSegments:
+def bound_segments(snippets: Iterable[CaptionSnippet], max_segments: int) -> BoundedSegments:
     """Segments that always pass the backend validator: ordered, 0 <= start < end <= 24 h, text of
     1 to 1000 characters, at most ``max_segments`` and 1,000,000 characters in total."""
     items: list[Segment] = []

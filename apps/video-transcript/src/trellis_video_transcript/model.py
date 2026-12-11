@@ -34,6 +34,8 @@ class TranscriptRequest:
     video_id: str
     language: str
     translate_to: str | None
+    prefer_hosted: bool = False
+    """The requester cannot hear the video itself, so the hosted caption service goes first."""
 
 
 @dataclass(frozen=True)

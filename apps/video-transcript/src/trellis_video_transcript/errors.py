@@ -21,3 +21,14 @@ class UpstreamUnavailableError(TransientError):
     def __init__(self, code: FailureCode, reason: str) -> None:
         super().__init__(f"{code.value}: {reason}")
         self.code = code
+
+
+class HostedUnavailableError(Exception):
+    """The hosted caption service cannot answer now (quota, key, outage): use the next source.
+
+    Not a :class:`TransientError` on purpose: the fallback is immediate, not a pipeline retry.
+    """
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
