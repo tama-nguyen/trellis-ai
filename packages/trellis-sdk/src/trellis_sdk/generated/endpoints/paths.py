@@ -5,6 +5,13 @@
 from typing import Final
 
 
+class AdminAuthSettingsPaths:
+    """Paths of the ``admin-auth-settings`` operations."""
+
+    GET_AUTH_METHODS: Final = "/api/admin/settings/auth-methods"
+    UPDATE_AUTH_METHODS: Final = "/api/admin/settings/auth-methods"
+
+
 class AppConfigPaths:
     """Paths of the ``app-config`` operations."""
 
@@ -72,6 +79,13 @@ class VideoPracticePaths:
     """Paths of the ``video-practice`` operations."""
 
     RECORD_ANSWER: Final = "/api/video-practice/answers"
+
+
+class VideoStudyMePaths:
+    """Paths of the ``video-study-me`` operations."""
+
+    GET_ME: Final = "/api/video-study/me"
+    UPDATE_SETTINGS: Final = "/api/video-study/me/settings"
 
 
 class VideoTranscriptPaths:

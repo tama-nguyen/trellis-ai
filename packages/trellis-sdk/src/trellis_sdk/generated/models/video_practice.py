@@ -34,12 +34,10 @@ class RecordPracticeAnswerRequest(BaseModel):
     correct_count: Annotated[int, Field(alias="correctCount")]
     kind: Kind
     language: str
-    learner_key: Annotated[str | None, Field(alias="learnerKey")] = None
     score: int
     segment_end_ms: Annotated[int, Field(alias="segmentEndMs")]
     segment_start_ms: Annotated[int, Field(alias="segmentStartMs")]
     sentence: str
     total_count: Annotated[int, Field(alias="totalCount")]
     transcript_id: Annotated[str | None, Field(alias="transcriptId")] = None
-    user_id: Annotated[str | None, Field(alias="userId")] = None
     video_id: Annotated[str, Field(alias="videoId")]
