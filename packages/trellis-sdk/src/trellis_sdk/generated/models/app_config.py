@@ -9,9 +9,19 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field
 
 
+class AuthMethods(BaseModel):
+    model_config = ConfigDict(
+        extra="ignore",
+        populate_by_name=True,
+    )
+    google: bool
+    password: bool
+
+
 class AppConfig(BaseModel):
     model_config = ConfigDict(
         extra="ignore",
         populate_by_name=True,
     )
-    feature_flags: Annotated[dict[str, bool] | None, Field(alias="featureFlags")] = None
+    auth_methods: Annotated[AuthMethods, Field(alias="authMethods")]
+    feature_flags: Annotated[dict[str, bool], Field(alias="featureFlags")]
